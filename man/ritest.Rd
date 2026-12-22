@@ -24,7 +24,8 @@ ritest(
 }
 \arguments{
 \item{object}{Model object containing the `resampvar` variable. At present,
-only `stats::lm` and `fixest::feols` models are supported.}
+only `stats::lm` and `fixest::feols` models are supported, without weights,
+offsets or varying slopes.}
 
 \item{resampvar}{The variable (coefficient) that you want to perform RI on.
 Can be provided as a bare (unquoted) variable name, a character string, or
