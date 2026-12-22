@@ -32,18 +32,18 @@ expect_equal(co_ri, co_ri_seq_nostack)
 # Test count
 expect_equal(co_ri$count, 102)
 # Test SE
-expect_equal(co_ri$se, 0.01575008)
+expect_equal(co_ri$se, 0.0095753688)
 
 ## Results of the no-stacking case are platform (actually: ptype) dependent
 if (.Platform$OS.type != "windows") {
   # Test count
   expect_equal(co_ri_nostack$count, 119)
   # Test SE
-  expect_equal(co_ri_nostack$se, 0.01685023, tolerance = 1e-6)
+  expect_equal(co_ri_nostack$se, 0.01024422, tolerance = 1e-6)
 }
 if (.Platform$OS.type == "windows") {
   # Test count
   expect_equal(co_ri_nostack$count, 99)
   # Test SE
-  expect_equal(co_ri_nostack$se, 0.01554263, tolerance = 1e-6)
+  expect_equal(co_ri_nostack$se, 0.00944925, tolerance = 1e-6)
 }

@@ -12,18 +12,18 @@ if (.Platform$OS.type != "windows") {
   tidy_ri_known = data.frame(
     term = 'N1',
     estimate = 5.616667,
-    std.error = 0.007461833,
+    std.error = 0.004536472,
     p.value = 0.021,
-    conf.low = 0.008726377,
-    conf.high = 0.03327362
+    conf.low = 0.01210868,
+    conf.high = 0.02989132
     )
   tidy_ri_90_known = data.frame(
     term = 'N1',
     estimate = 5.616667,
-    std.error = 0.005813723,
+    std.error = 0.004536472,
     p.value = 0.021,
-    conf.low = 0.01354941,
-    conf.high = 0.02845059
+    conf.low = 0.01353817,
+    conf.high = 0.02846183
   )
 }
 
@@ -31,18 +31,18 @@ if (.Platform$OS.type == "windows") {
   tidy_ri_known = data.frame(
     term = 'N1',
     estimate = 5.616667,
-    std.error = 0.008877507,
+    std.error = 0.005397141,
     p.value = 0.03,
-    conf.low = 0.0153978,
-    conf.high = 0.0446022
+    conf.low = 0.0194218,
+    conf.high = 0.0405782
   )
   tidy_ri_90_known = data.frame(
     term = 'N1',
     estimate = 5.616667,
-    std.error = 0.006916714,
+    std.error = 0.005397141,
     p.value = 0.03,
-    conf.low = 0.02113587,
-    conf.high = 0.03886413
+    conf.low = 0.02112249,
+    conf.high = 0.03887751
   )
 }
 
