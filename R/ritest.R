@@ -8,7 +8,8 @@
 #'   supported. However, it does appear to be significantly faster.
 #'
 #' @param object Model object containing the `resampvar` variable. At present,
-#'   only `stats::lm` and `fixest::feols` models are supported.
+#'   only `stats::lm` and `fixest::feols` models are supported, without weights,
+#'   offsets or varying slopes.
 #' @param resampvar The variable (coefficient) that you want to perform RI on.
 #'   Can be provided as a bare (unquoted) variable name, a character string, or
 #'   a one-sided formula.
@@ -405,6 +406,36 @@ ritest = function(object,
     stack = FALSE
   }
 
+  ## Fit the model for an observed or permuted treatment variable
+  fit_beta = function(Xtreat_samp) {
+    if (!is.null(fmat)) {
+      ## We need to FE demean the sampled treatment vector
+      Xtreat_samp_dm = fixest::demean(Xtreat_samp, fmat, nthreads = 1)
+      beta_samp = coefficients(.lm.fit(cbind(Xtreat_samp_dm, Xmat_dm[, onames]), Ymat_dm))[1]
+    } else {
+      beta_samp = coefficients(.lm.fit(cbind(Xtreat_samp, Xmat[, onames]), Ymat))[1]
+    }
+    return(beta_samp)
+  }
+
+  ## The permuted estimates are only comparable with the model estimate if the
+  ## same fit reproduces it. Checking the class isn't enough: glm objects also
+  ## inherit from lm, and feols models can have weights. The tolerance of 0.1% of
+  ## a standard error leaves room for the convergence of the fixed effects.
+  coeftab_model = if (fixest_obj) object_summ$coeftable else object_summ$coefficients
+  beta_model = coeftab_model[resampvar, 1]
+  se_model = coeftab_model[resampvar, 2]
+  beta_refit = fit_beta(Xtreat)
+  tol = max(1e-3 * se_model, 1e-8 * abs(beta_model), na.rm = TRUE)
+  if (!isTRUE(abs(beta_refit - beta_model) <= tol)) {
+    stop('\nThis model is not supported. For each permutation, ritest() refits the ',
+         'model by unweighted OLS. With the observed data, that gives an ',
+         'estimate of ', signif(beta_refit, 4), ' for "', resampvar, '", but the ',
+         'model estimate is ', signif(beta_model, 4), '. Common reasons are ',
+         'weights, offsets, varying slopes, and nonlinear models such as logit ',
+         'or Poisson.\n')
+  }
+
   ## Simulation function
   ri_sims =
     function(i) {
@@ -424,15 +455,7 @@ ritest = function(object,
       }
 
       ## Then fit on the permuted data
-      if (!is.null(fmat)) {
-        ## We need to FE demean the sampled treatment vector
-        Xtreat_samp_dm = fixest::demean(Xtreat_samp, fmat, nthreads = 1)
-        beta_samp = coefficients(.lm.fit(cbind(Xtreat_samp_dm, Xmat_dm[, onames]), Ymat_dm))[1]
-      } else {
-        beta_samp = coefficients(.lm.fit(cbind(Xtreat_samp, Xmat[, onames]), Ymat))[1]
-      }
-
-      return(beta_samp)
+      return(fit_beta(Xtreat_samp))
     }
 
 
