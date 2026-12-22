@@ -19,9 +19,9 @@ print.ritest = function(x, verbose = FALSE, ...) {
   pval_string = if (attr(x$pval, 'side') %in% c('=', '==')) {
     "Note: c = #{|T| >= |T(obs)|}"
   } else if (attr(x$pval, 'side')=='<=') {
-    "Note: c = #{T <= T(obs)}"
-  } else {
     "Note: c = #{T >= T(obs)}"
+  } else {
+    "Note: c = #{T <= T(obs)}"
   }
 
   if (verbose) {

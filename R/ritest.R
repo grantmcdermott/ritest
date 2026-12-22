@@ -123,7 +123,7 @@
 #' @seealso [print.ritest()], [plot.ritest()]
 #' @import data.table
 #' @importFrom pbapply pbsapply
-#' @importFrom stats .lm.fit coefficients complete.cases confint model.matrix qnorm sd
+#' @importFrom stats .lm.fit coefficients complete.cases confint model.matrix qnorm quantile sd
 #' @importFrom utils capture.output head tail
 #' @export
 #' @examples
@@ -524,25 +524,31 @@ ritest = function(object,
   beta_parm = coeftab[resampvar, 1]
   pval_parm = coeftab[resampvar, 4]
 
+  ## A draw that repeats or mirrors the observed assignment equals the observed
+  ## estimate only up to rounding, so compare with a small tolerance, like
+  ## `eps()` in the Stata routine. The upper quartile sets the scale, so that a
+  ## few extreme draws can't widen the tolerance.
+  eps = sqrt(.Machine$double.eps) *
+    quantile(abs(betas), 0.75, names = FALSE, na.rm = TRUE)
 
   if (h0_symbol=='=') {
-    probs = abs(betas) >= abs(beta_parm - h0_value)
+    probs = abs(betas) >= abs(beta_parm - h0_value) - eps
   # } else {
   #   probs = eval(parse(text = paste(betas, h0_symbol, beta_parm, '-', h0_value)))
   # }
   } else if (h0_symbol=='<=') {
     ## Note: we have to reverse the inequality
-    probs = betas >= beta_parm - h0_value
+    probs = betas >= beta_parm - h0_value - eps
   } else {
-    probs = betas <= beta_parm - h0_value
+    probs = betas <= beta_parm - h0_value + eps
   }
   count = sum(probs)
   pval = count/reps
   attr(pval, 'side') = h0_symbol
-  se = qnorm(level) * sd(probs) / sqrt(reps)
-  ci = qnorm(level) * se
-  ci = pval + c(-ci, ci)[ci_sides]
+  se = sd(probs) / sqrt(reps)
   alpha = 1-level
+  ci = qnorm(1-alpha/2) * se
+  ci = pval + c(-ci, ci)[ci_sides]
   names(ci) = paste0('CI ', c(alpha/2, 1-alpha/2)*100, '%')[ci_sides]
 
   out = list(call = call_string,
